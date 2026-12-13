@@ -418,6 +418,59 @@ body.inking .page-frame .grain{opacity:.06;}
 }
 .ink-pal .ink-flip b{font-size:12.5px; line-height:1; font-weight:700;}
 .ink-pal .ink-flip:active{transform:scale(.97);}
+/* ── 파트별 필기 레이어: 전체 · 1기타 · 2기타 · 3기타 · 4기타 ──
+   팔레트 안 — 지금 어느 파트에 적는지 늘 보이고, 한 번 눌러 바꾼다. */
+.ink-pal .ink-parts{display:flex; align-items:center; gap:4px;}
+.ink-pal .ink-parts .ink-part-lbl{
+  flex:none; font-size:9.5px; font-weight:700; letter-spacing:.04em;
+  color:rgba(242,230,205,.52); margin-right:1px;
+}
+.ink-pal .ink-parts button{
+  flex:1 1 0; min-width:0; flex-direction:row; gap:4px;
+  padding:6px 3px; font-size:10.5px; font-weight:700; letter-spacing:-.02em;
+  white-space:nowrap; overflow:hidden;
+}
+.ink-pal .ink-parts button i{
+  display:block; flex:none; width:5px; height:5px; border-radius:50%;
+  background:var(--pd, #cbb890); box-shadow:0 0 0 1px rgba(0,0,0,.22);
+}
+.ink-pal .ink-parts button[data-part="all"] i, .part-bar button[data-part="all"] i{background:#d9c9a8;}
+.ink-pal .ink-parts button[data-part="g1"] i,  .part-bar button[data-part="g1"] i{background:#e0b34f;}
+.ink-pal .ink-parts button[data-part="g2"] i,  .part-bar button[data-part="g2"] i{background:#7fb069;}
+.ink-pal .ink-parts button[data-part="g3"] i,  .part-bar button[data-part="g3"] i{background:#6c9bd2;}
+.ink-pal .ink-parts button[data-part="g4"] i,  .part-bar button[data-part="g4"] i{background:#c9705f;}
+
+/* 보기 모드 — 필기 팔레트를 닫아 둔 채로도 지금 어느 파트의 필기를 보는지
+   악보 아래쪽에 조용히 떠 있고, 한 번 눌러 바꾼다. */
+.part-bar{
+  position:absolute; left:50%; transform:translateX(-50%); bottom:8px; z-index:23;
+  display:flex; align-items:center; gap:2px; max-width:calc(100% - 16px);
+  padding:4px 6px; border-radius:99px;
+  background:linear-gradient(180deg, rgba(58,38,23,.93), rgba(37,22,12,.94));
+  box-shadow:0 8px 20px rgba(20,10,4,.26), inset 0 1px 0 rgba(240,218,176,.18), 0 0 0 1px rgba(230,205,155,.16);
+  backdrop-filter:blur(8px) saturate(1.05);
+  transition:opacity .18s ease;
+}
+.part-bar .part-bar-lbl{
+  flex:none; font-size:9.5px; font-weight:700; letter-spacing:.04em;
+  color:rgba(242,230,205,.52); padding:0 2px 0 3px;
+}
+.part-bar button{
+  display:flex; align-items:center; gap:4px; flex:0 1 auto; min-width:0;
+  padding:5px 7px; border-radius:99px; white-space:nowrap;
+  background:none; border:1px solid transparent; color:rgba(242,230,205,.82);
+  font-size:10.5px; font-weight:700; letter-spacing:-.02em;
+}
+.part-bar button i{display:block; flex:none; width:5px; height:5px; border-radius:50%; background:#cbb890;}
+.part-bar button.on{background:#e6cd9b; color:#2b1d0f; border-color:#e6cd9b;}
+body.inking .part-bar{opacity:0; pointer-events:none;}
+body.perf:not(.hud-open) .part-bar{opacity:0; pointer-events:none;}
+@media (max-width:479px){
+  .ink-pal .ink-parts .ink-part-lbl{display:none;}
+  .ink-pal .ink-parts button{font-size:10px; padding:6px 2px; gap:3px;}
+  .part-bar .part-bar-lbl{display:none;}
+  .part-bar button{padding:5px 6px; font-size:10px;}
+}
 .ink-pal .ink-colors{display:flex; align-items:center; gap:6px;}
 .ink-pal .ink-sw{
   width:25px; height:25px; min-width:0; padding:0; border-radius:50%;
@@ -710,6 +763,14 @@ body.ink-stamp .ink-pal .ink-stamps{display:flex;}
             <div class="grain"></div>
             <div class="loader" id="loader" style="display:none"><div><div class="spin" style="margin:0 auto 8px"></div><div id="loaderTxt">악보를 여는 중…</div></div></div>
           </div>
+          <div class="part-bar" id="partBar" role="group" aria-label="지금 보는 파트 — 전체">
+            <span class="part-bar-lbl">파트</span>
+            <button type="button" data-part="all" class="on" aria-label="전체 파트"><i></i>전체</button>
+            <button type="button" data-part="g1" aria-label="1기타 파트"><i></i>1기타</button>
+            <button type="button" data-part="g2" aria-label="2기타 파트"><i></i>2기타</button>
+            <button type="button" data-part="g3" aria-label="3기타 파트"><i></i>3기타</button>
+            <button type="button" data-part="g4" aria-label="4기타 파트"><i></i>4기타</button>
+          </div>
         </div>
 
         <div class="ink-pal" id="inkPal" role="toolbar" aria-label="필기 도구">
@@ -717,6 +778,14 @@ body.ink-stamp .ink-pal .ink-stamps{display:flex;}
             <span class="ink-grip" aria-hidden="true">⠿</span>
             <span class="ink-grab-lbl">옮기기</span>
             <button type="button" class="ink-flip" id="inkFlip" aria-label="팔레트를 아래로 옮기기"><b>⇅</b><span id="inkFlipLbl">아래로</span></button>
+          </div>
+          <div class="ink-parts" id="inkParts" role="group" aria-label="필기 파트">
+            <span class="ink-part-lbl">파트</span>
+            <button type="button" data-part="all" class="on" title="전체 — 모두 함께 보는 필기" aria-label="전체 파트"><i></i>전체</button>
+            <button type="button" data-part="g1" title="1기타 — 1기타만 보는 필기" aria-label="1기타 파트"><i></i>1기타</button>
+            <button type="button" data-part="g2" title="2기타 — 2기타만 보는 필기" aria-label="2기타 파트"><i></i>2기타</button>
+            <button type="button" data-part="g3" title="3기타 — 3기타만 보는 필기" aria-label="3기타 파트"><i></i>3기타</button>
+            <button type="button" data-part="g4" title="4기타 — 4기타만 보는 필기" aria-label="4기타 파트"><i></i>4기타</button>
           </div>
           <div class="ink-row">
             <div class="ink-tools" id="inkTools">
@@ -2047,6 +2116,7 @@ function prevPage(){
       const pop = $('#metroPop'); if (pop) pop.classList.remove('open');
     }
     try{ Pal.fit(); }catch(e){}
+    try{ Ink.placeBar(); }catch(e){}
   }
 
   function toggleZoomAt(cx, cy){
@@ -2147,8 +2217,22 @@ const Ink = (() => {
   let saveTimer = null;
   let live = null;              // 그리는 중(또는 지우는 중)인 상태
 
+  /* ── 파트별 필기 레이어 ──
+     합주 악보 한 장을 여러 파트가 함께 보므로 쪽마다 파트별로 필기를 따로 담는다.
+     '전체'(all)는 예전 그대로 '곡#쪽' 키를 쓰고 — 그래서 예전에 적어 둔 필기가 전부
+     그대로 '전체'가 된다 — 1~4기타는 '곡#쪽@g1' 처럼 접미사를 붙인 키에 담는다.
+     곡을 지울 때는 '곡#' 접두사로 모든 파트가 함께 정리되고, 백업에도 모든 파트가 담긴다. */
+  const PARTS = [
+    { k:'all', n:'전체' },
+    { k:'g1',  n:'1기타' },
+    { k:'g2',  n:'2기타' },
+    { k:'g3',  n:'3기타' },
+    { k:'g4',  n:'4기타' },
+  ];
+  let part = 'all';                     // 지금 보고 있는(그리고 그리는) 파트
+  const partNameOf = k => { const p = PARTS.filter(q => q.k === k)[0]; return p ? p.n : PARTS[0].n; };
   const r4 = v => Math.round(v * 10000) / 10000;
-  const keyOf = (id, page) => id + '#' + (page + 1);
+  const keyOf = (id, page) => id + '#' + (page + 1) + (part === 'all' ? '' : '@' + part);
   const layerEl = i => (i === 0 ? $('#inkA') : $('#inkB'));
 
   /* ── 저장 ── */
@@ -2381,6 +2465,7 @@ const Ink = (() => {
       if (doc) fillDoc(slot, doc);
       else load(key).then(() => { if (slots[i] && slots[i].key === key) renderSlot(i); });
     }
+    placePartBar();
   }
 
   /* ── 입력 ── */
@@ -2631,14 +2716,14 @@ const Ink = (() => {
       const d = docs.get(s.key);
       if (d && d.items.length) entries.push({ key:s.key, items:snap(d.items) });
     });
-    if (!entries.length){ toast('이 쪽에는 지울 필기가 없어요', 1400); return; }
+    if (!entries.length){ toast('이 쪽 ' + partNameOf(part) + '에는 지울 필기가 없어요', 1400); return; }
     histPush(entries);
     entries.forEach(en => {
       const d = docs.get(en.key);
       if (d){ d.items = []; queueSave(en.key); }
     });
     repaint();
-    toast('이 쪽 필기를 지웠어요 · 되돌리기로 살릴 수 있어요', 1700);
+    toast('이 쪽 ' + partNameOf(part) + ' 필기를 지웠어요 · 되돌리기로 살릴 수 있어요', 1700);
   }
 
   /* ── 도구·색·굵기 ── */
@@ -2656,7 +2741,44 @@ const Ink = (() => {
     $$('#inkWidths [data-w]').forEach(el => el.classList.toggle('on', (+el.dataset.w) === st.width));
     document.body.classList.toggle('ink-stamp', st.tool === 'stamp');
     syncStampUI();
+    syncPartUI();
   }
+  /* ── 파트: 칩 표시 · 보기 모드 막대 자리 · 파트 바꾸기 ── */
+  function syncPartUI(){
+    $$('#inkParts [data-part]').forEach(el => el.classList.toggle('on', el.dataset.part === part));
+    $$('#partBar [data-part]').forEach(el => el.classList.toggle('on', el.dataset.part === part));
+    const bar = $('#partBar');
+    if (bar && bar.setAttribute) bar.setAttribute('aria-label', '지금 보는 파트 — ' + partNameOf(part));
+  }
+  /* 보기 모드 막대는 악보 영역 아래쪽에 — 연주 모드에서 아래 툴바가 떠 있으면 그 위로 */
+  function placePartBar(){
+    const bar = $('#partBar');
+    if (!bar || !bar.style) return;
+    let b = 8;
+    if (document.body.classList.contains('perf') && document.body.classList.contains('hud-open')){
+      /* 연주 모드의 아래 툴바는 화면 바닥에 붙어 있다 — 그 높이만큼 띄운다
+         (미끄러지는 transition 중에도 값이 흔들리지 않게 top 대신 높이로 잰다) */
+      const bot = $('#reader .r-bottom');
+      const br = bot && bot.getBoundingClientRect ? bot.getBoundingClientRect() : null;
+      if (br && br.height) b = Math.round(br.height) + 8;
+    }
+    bar.style.bottom = Math.max(6, b) + 'px';
+  }
+  /* 파트를 바꾸면 그 파트의 필기만 화면에 얹는다(그리기·지우기도 그 파트로 간다) */
+  function setPart(k){
+    k = PARTS.some(p => p.k === k) ? k : 'all';
+    if (k === part){ syncPartUI(); return; }
+    live = null;
+    try{ saveNow(); }catch(e){}
+    part = k;
+    hist.length = 0;            // 되돌리기는 지금 파트 안에서만 — 다른 파트 필기를 건드리지 않게
+    try{ LS.setItem(K.setting('inkpart'), k); }catch(e){}
+    try{ paint(); }catch(e){}
+    syncPartUI();
+    haptic(4);
+    toast('필기 파트 · ' + partNameOf(k) + (k === 'all' ? ' — 모두 함께 보는 필기' : ' — 이 파트 필기만 보여요'), 1500);
+  }
+
   /* ── 기호 팔레트: 분류 탭 4개 + 그 분류의 칩 ── */
   function groupOf(k){
     for (let i = 0; i < STAMP_GROUPS.length; i++) if (STAMP_GROUPS[i].k === k) return STAMP_GROUPS[i];
@@ -2748,7 +2870,7 @@ const Ink = (() => {
   function reload(){
     try{ saveNow(); }catch(e){}
     docs.clear(); loads.clear(); hist.length = 0; live = null;
-    repaint();
+    paint();               // 메모리에 있던 쪽 필기를 버렸으니 저장소에서 다시 읽어 얹는다
   }
   async function drop(scoreId){
     const pre = scoreId + '#';
@@ -2780,6 +2902,20 @@ const Ink = (() => {
       st.sym = sy;
       STAMP_GROUPS.forEach(g => { if (g.syms.indexOf(sy) >= 0) st.cat = g.k; });
     }
+    /* 지난번에 고른 파트 (없으면 전체) */
+    const sp = LS.getItem(K.setting('inkpart'));
+    if (sp && PARTS.some(p => p.k === sp)) part = sp;
+    /* 파트 칩 — 팔레트 안과 보기 모드 막대가 같은 파트를 가리킨다 */
+    $$('#inkParts [data-part]').forEach(b => { b.onclick = () => setPart(b.dataset.part); });
+    $$('#partBar [data-part]').forEach(b => { b.onclick = () => setPart(b.dataset.part); });
+    /* 막대를 짚은 것이 쪽 넘김 제스처로 새어 나가지 않게 */
+    const pbar = $('#partBar');
+    if (pbar && pbar.addEventListener){
+      ['pointerdown', 'pointerup'].forEach(t => {
+        pbar.addEventListener(t, e => { try{ e.stopPropagation(); }catch(err){} }, { passive:true });
+      });
+    }
+    window.addEventListener('resize', placePartBar);
     buildStampPalette();
     syncUI();
   }
@@ -2792,7 +2928,9 @@ const Ink = (() => {
     toolName: () => TOOLNAME[st.tool], tool: () => st.tool,
     stamps: () => STAMPS.slice(), stamp: () => st.sym, widthOf: () => st.width,
     groups: () => STAMP_GROUPS.map(g => ({ k:g.k, n:g.n, syms:g.syms.slice() })),
-    cat: () => st.cat, setCat: setCat, hairpin: sym => !!HAIRPIN[sym]
+    cat: () => st.cat, setCat: setCat, hairpin: sym => !!HAIRPIN[sym],
+    part: () => part, partName: () => partNameOf(part), setPart: setPart,
+    parts: () => PARTS.map(p => ({ k:p.k, n:p.n })), placeBar: placePartBar
   };
 })();
 
@@ -3703,6 +3841,7 @@ function helpSheet(){
       <li><b>페이지 넘김</b> — 연주 모드에서 <b>화면 왼쪽을 탭</b>하면 이전 쪽, <b>오른쪽을 탭</b>하면 다음 쪽(1쪽씩/2쪽씩 설정대로). 좌우로 밀어도 넘어가고, 두 번 탭하면 확대, 손가락 두 개로도 조절됩니다.</li>
       <li><b>2쪽 펼침</b> — 아래 <b>1쪽 / 2쪽</b>으로 한 화면에 두 쪽을 나란히 폅니다. <b>1쪽씩 / 2쪽씩</b>은 한 번에 넘길 쪽 수이고, 고른 설정은 다음에 열어도 그대로 유지됩니다.</li>
       <li><b>필기</b> — 오른쪽 아래 <b>✏️ 필기</b>를 누르면 펜·형광펜·메모·지우개 팔레트가 열립니다. 악보 위에 바로 적을 수 있고, 적은 필기는 쪽마다 자동으로 저장되어 다시 열어도 그대로 있습니다. <b>끝</b>을 누르면 보기 모드로 돌아가 탭으로 쪽을 넘길 수 있어요. 굵기는 오른쪽 점 5단계(약 5~30mm)로 고르고, 형광펜은 점이 클수록 두꺼워져 맨 끝 <b>5단계</b>면 마디를 한 번에 덮습니다.</li>
+      <li><b>파트별 필기</b> — 필기 팔레트의 <b>파트</b> 줄에서 <b>전체 · 1기타 · 2기타 · 3기타 · 4기타</b> 중 하나를 고르면, 그 파트에 적은 메모·형광펜·펜·기호만 악보에 보이고 새로 적는 것도 그 파트에만 담깁니다. 다른 파트에 칠한 형광펜은 섞여 보이지도, 지워지지도 않아요. 필기를 끄고 볼 때는 악보 아래쪽 <b>파트</b> 막대에서 같은 방식으로 바꾸고, 고른 파트는 기억되며 백업에도 모든 파트가 함께 담깁니다.</li>
       <li><b>필기 도구 옮기기</b> — 팔레트 맨 위 <b>⠿ 옮기기</b>를 손가락으로 끌면 악보를 가리지 않는 자리로 옮길 수 있습니다. <b>⇅</b>를 한 번 누르면 위쪽 절반 ↔ 아래쪽 절반으로 옮겨 가고, 옮긴 자리는 기억되어 다음에 그 자리에 나옵니다(⚙ 설정 › 처음 자리로).</li>
       <li><b>발 페달 · 자동 넘김</b> — 블루투스 페이지 터너(발 페달)나 키보드의 <b>→ · PageDown · Space</b>로 다음 쪽, <b>← · PageUp</b>으로 이전 쪽으로 넘어갑니다. 툴바의 <b>⏱ 자동</b>을 누르면 정한 초(15~60초)마다 저절로 넘어가고, 남은 시간이 위에 표시됩니다. 필기를 켜면 잠시 멈추고, 간격은 ⚙ 설정에서 바꿉니다.</li>
       <li><b>이어 넘기기</b> — 마지막 쪽에서 한 번 더 넘기면 다음 곡 1쪽으로 이어지고, 첫 쪽에서 뒤로 넘기면 이전 곡 마지막 쪽으로 갑니다. ⚙ 설정에서 켜고 끕니다(기본 켬).</li>
@@ -3804,7 +3943,7 @@ $('#restoreInput').addEventListener('change', async (e) => {
 const Backup = (() => {
   const APP = 'guitar-sheet-binder-backup';
   const VER = 1;
-  const SET_KEYS = ['bpm','beats','sig','view','step','fit','clean','inkw','inktool','inkcolor','inksym','inkcat','autosec','cont'];
+  const SET_KEYS = ['bpm','beats','sig','view','step','fit','clean','inkw','inktool','inkcolor','inksym','inkcat','inkpart','autosec','cont'];
 
   function settingsOf(){
     const out = {};
@@ -3868,8 +4007,12 @@ const Backup = (() => {
     try{ data = await collect(); }
     catch(e){ toast('백업을 만들지 못했어요'); return null; }
     if (!saveFile(data)){ toast('이 기기에서는 파일로 저장할 수 없어요'); return data; }
+    /* 쪽 수는 파트와 상관없이 세고, 파트별로 따로 담긴 필기는 따로 알려 준다 */
+    const akeys = Object.keys(data.annots);
+    const apages = new Set(akeys.map(k => k.split('@')[0])).size;
+    const aparts = akeys.filter(k => k.indexOf('@') > 0).length;
     toast('백업 파일 · 곡 ' + data.scores.length + ' · PDF ' + Object.keys(data.pdfs).length +
-          ' · 필기 ' + Object.keys(data.annots).length + '쪽', 2600);
+          ' · 필기 ' + apages + '쪽' + (aparts ? ' (파트 ' + aparts + ')' : ''), 2600);
     return data;
   }
 
@@ -4012,6 +4155,7 @@ $('#perfBtn').onclick = () => {
   document.body.classList.remove('hide-chrome', 'hud-open');
   if (S.perf) wakeOn(); else wakeOff();
   Pal.fit();     // 연주 모드에서는 위·아래 툴바가 악보 위에 겹친다 — 그 자리를 피한다
+  try{ Ink.placeBar(); }catch(e){}
   $('#perfBtn').classList.toggle('on', S.perf);
   const ratio = parseFloat($('#pageFrame').dataset.ratio || 1.414);
   if (S.perf) S.fit = 'page';
