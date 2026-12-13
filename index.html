@@ -154,6 +154,39 @@ input,textarea,select{font:inherit; color:inherit;}
 .tagbar button.on{background:rgba(250,243,226,.92); color:#3a2716; font-weight:700; border-color:transparent;}
 .tagbar span{opacity:.55; font-size:10.5px;}
 
+/* ── 정렬 줄: 등록순 · 최신순 · 가나다순 · 직접 순서 (+ ★ 즐겨찾기 먼저) ── */
+.sortbar{display:none; gap:6px; align-items:center; padding:10px 20px 0; min-width:0;}
+.sortbar.on{display:flex;}
+.sortbar .sort-lbl{flex:none; display:flex; align-items:center; color:rgba(244,231,205,.45);}
+.sort-strip{display:flex; gap:5px; flex:1; min-width:0; overflow-x:auto; -webkit-overflow-scrolling:touch;}
+@media (max-width:340px){                 /* 아주 좁은 화면에서는 칩을 두 줄로 접어 모두 보이게 */
+  .sort-strip{flex-wrap:wrap; overflow:visible; row-gap:5px;}
+}
+.sortbar button{
+  flex:0 0 auto; padding:4px 9px; border-radius:99px; font-size:11px; letter-spacing:.01em;
+  color:rgba(244,231,205,.72); background:rgba(18,9,4,.28); border:1px solid rgba(240,220,180,.16);
+  white-space:nowrap;
+}
+.sortbar button.on{background:rgba(250,243,226,.92); color:#3a2716; font-weight:700; border-color:transparent;}
+.sortbar .star-tg{
+  flex:none; padding:5px 9px; font-size:12.5px; line-height:1; color:rgba(244,231,205,.6);
+}
+.sortbar .star-tg[aria-pressed="true"]{
+  background:linear-gradient(180deg, #efd9a8, #c6a165); color:#3a2716; border-color:transparent;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 2px 6px rgba(0,0,0,.25);
+}
+.sortbar .star-tg[aria-pressed="true"]{color:#4a3315; font-weight:700;}
+
+/* 직접 순서 — 카드 오른쪽에 세트 탭과 같은 ▲▼ */
+.row.manual{grid-template-columns:30px 1fr 34px; gap:4px;}
+.row.manual .row-card{padding-right:30px; cursor:pointer;}
+.reorder{display:flex; flex-direction:column; gap:3px; margin-left:1px;}
+.reorder button{
+  width:32px; height:27px; border-radius:8px; font-size:10.5px; line-height:1;
+  color:rgba(244,231,205,.8); background:rgba(18,9,4,.3); border:1px solid rgba(240,220,180,.16);
+}
+.reorder button:active{background:rgba(250,243,226,.9); color:#3a2716;}
+
 .b-body{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px 14px calc(env(safe-area-inset-bottom, 0px) + 22px) 14px;}
 
 /* score rows, like index tabs */
@@ -605,6 +638,63 @@ body.ink-stamp .ink-pal .ink-stamps{display:flex;}
 .sheet ul{margin:6px 0 0; padding-left:18px; font-size:13px; line-height:1.75; color:#5c4a35;}
 .sheet ul b{color:#3a2a1a;}
 
+/* ── 한 번 더 물어보기: 가죽 파일철 위에 놓인 색인 카드 ───────────
+   iOS 홈 화면 웹앱·WebView 에서 window.confirm 이 막혀도 늘 뜨는 인앱 확인창. */
+.confirm-wrap{
+  position:fixed; inset:0; z-index:70; display:none;
+  align-items:center; justify-content:center;
+  padding:calc(env(safe-area-inset-top, 0px) + 22px) 20px calc(env(safe-area-inset-bottom, 0px) + 22px);
+  background:rgba(20,11,5,.58); backdrop-filter:blur(3px);
+  animation:cfFade .16s ease-out;
+}
+.confirm-wrap.open{display:flex;}
+@keyframes cfFade{from{opacity:.2} to{opacity:1}}
+.confirm-card{
+  position:relative; width:100%; max-width:382px; max-height:100%; overflow-y:auto;
+  padding:26px 22px 18px; border-radius:16px; text-align:center;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0) 40%),
+    linear-gradient(180deg, var(--paper), var(--paper-2));
+  border:1px solid rgba(120,96,64,.32); color:var(--ink);
+  box-shadow:0 28px 64px rgba(20,10,4,.55), 0 2px 8px rgba(20,10,4,.35), inset 0 1px 0 rgba(255,253,246,.9);
+  animation:cfPop .2s cubic-bezier(.2,.9,.3,1.08);
+}
+@keyframes cfPop{from{transform:scale(.94) translateY(10px); opacity:.5} to{transform:none; opacity:1}}
+.confirm-card::before{
+  content:''; position:absolute; inset:7px; border:1px dashed rgba(150,116,72,.32);
+  border-radius:11px; pointer-events:none;
+}
+.cf-seal{
+  width:46px; height:46px; margin:0 auto 12px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; color:#f9e6d4;
+  background:radial-gradient(circle at 34% 28%, #b45c40, #8d3a26 62%, #6d291a);
+  box-shadow:0 6px 15px rgba(120,50,30,.32), inset 0 -2px 5px rgba(0,0,0,.28), inset 0 2px 4px rgba(255,222,196,.4);
+}
+.cf-seal svg{width:21px; height:21px;}
+.cf-kicker{
+  margin:0 0 6px; font-size:10px; font-weight:700; letter-spacing:.22em; text-transform:uppercase;
+  color:#9c7d5c;
+}
+.cf-title{
+  margin:0 0 11px; font-family:var(--font-display); font-size:20px; line-height:1.32;
+  color:#2e2317; letter-spacing:.01em; word-break:keep-all; overflow-wrap:anywhere;
+}
+.cf-body{
+  margin:0; font-size:13.5px; line-height:1.72; color:#5c4a35;
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.cf-body b{color:#8d3a26; font-weight:700; white-space:nowrap;}
+.cf-note{
+  margin:9px 0 0; font-size:11.5px; line-height:1.6; color:#8a7660;
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.cf-actions{margin-top:18px;}
+.btn.danger-solid{
+  background:linear-gradient(180deg, #b0523a, #8b3a26); color:#fdf2e7;
+  border-color:#782f1d; box-shadow:inset 0 1px 0 rgba(255,220,200,.3);
+}
+.btn.danger-solid:active{transform:translateY(1px);}
+
 /* metronome popover */
 .metro-pop{
   position:absolute; right:12px; top:calc(env(safe-area-inset-top,0px) + 58px); z-index:20;
@@ -716,6 +806,11 @@ body.ink-stamp .ink-pal .ink-stamps{display:flex;}
       <div class="seg">
         <button id="tabScores" class="on">악보</button>
         <button id="tabSets">세트 리스트</button>
+      </div>
+      <div class="sortbar" id="sortBar" role="group" aria-label="악보 정렬">
+        <span class="sort-lbl" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v15M4.5 16.5 7 19l2.5-2.5"/><path d="M17 20V5M14.5 7.5 17 5l2.5 2.5"/></svg></span>
+        <div class="sort-strip" id="sortStrip"></div>
+        <button class="star-tg" id="starTg" aria-pressed="false" title="즐겨찾기 곡을 먼저" aria-label="즐겨찾기 먼저">★</button>
       </div>
       <div class="tagbar" id="tagBar"></div>
     </div>
@@ -880,6 +975,7 @@ body.ink-stamp .ink-pal .ink-stamps{display:flex;}
 
 <div id="toast"></div>
 <div class="sheet-wrap" id="sheetWrap"><div class="sheet" id="sheetBody"></div></div>
+<div class="confirm-wrap" id="confirmWrap" role="dialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfBody"></div>
 
 <!-- ══════════ PDF.js 엔진 3.11.174 (pdf.min.js 내장) ══════════ -->
 <script>/*! pdf.js 3.11.174 | Mozilla pdf.js, Apache-2.0 */
@@ -1275,6 +1371,8 @@ const S = {
   auto: false,        // 자동 넘김 켜짐
   autoSec: 30,        // 자동 넘김 간격(초)
   cont: true,         // 마지막 쪽에서 다음 곡으로 이어 넘기기
+  sort: 'added',      // 'added' 등록순 | 'new' 최신순 | 'title' 가나다순 | 'manual' 직접 순서
+  starFirst: false,   // ★ 즐겨찾기 곡을 먼저
   pdfDoc: null, pdfScoreId: null,
   pages: 1,
   renderSeq: 0,
@@ -1298,8 +1396,44 @@ function removeScore(id){
     if (st.items.includes(id)){ st.items = st.items.filter(x => x!==id); saveSet(st); }
   });
 }
+/* ══════════════ 정렬 · 직접 순서 ══════════════
+   등록순(먼저 넣은 곡 위 · 기본) · 최신순 · 가나다순 · 직접 순서(▲▼로 정한 순서).
+   ★ 즐겨찾기 먼저를 켜면 즐겨찾기 곡이 위로 오고, 그 안에서 고른 정렬을 따른다. */
+const SORT_MODES = [
+  { k:'added',  n:'등록순' },
+  { k:'new',    n:'최신순' },
+  { k:'title',  n:'가나다순' },
+  { k:'manual', n:'직접 순서' },
+];
+const TITLE_COLL = (() => {
+  try{ return new Intl.Collator('ko', { numeric:true, sensitivity:'base' }); }
+  catch(e){ return null; }
+})();
+function titleCompare(a, b){
+  const x = (a.title || '').trim(), y = (b.title || '').trim();
+  if (TITLE_COLL) return TITLE_COLL.compare(x, y);
+  return x.localeCompare(y);
+}
+/* 직접 순서에서 아직 순번이 없는 곡(새로 넣은 곡)은 맨 뒤로 — 넣은 차례대로 */
+function manualRank(sc){
+  return (typeof sc.sortOrder === 'number' && isFinite(sc.sortOrder)) ? sc.sortOrder : 1e15 + (sc.addedAt || 0);
+}
+function sortCompare(a, b){
+  if (S.sort === 'new') return (b.addedAt || 0) - (a.addedAt || 0);
+  if (S.sort === 'title'){ const d = titleCompare(a, b); if (d) return d; }
+  if (S.sort === 'manual'){ const d = manualRank(a) - manualRank(b); if (d) return d; }
+  return 0;
+}
 function sortedScores(){
-  return Array.from(S.scores.values()).sort((a,b) => (a.addedAt||0) - (b.addedAt||0));
+  const list = Array.from(S.scores.values());
+  list.sort((a, b) => {
+    if (S.starFirst){
+      const d = (b.starred ? 1 : 0) - (a.starred ? 1 : 0);
+      if (d) return d;
+    }
+    return sortCompare(a, b) || (a.addedAt || 0) - (b.addedAt || 0) || String(a.id).localeCompare(String(b.id));
+  });
+  return list;
 }
 function saveSet(st){
   st.updatedAt = Date.now();
@@ -1368,12 +1502,14 @@ function renderBinder(){
   $('#bCount').textContent = total ? `${total}곡 · ${S.sets.size}세트` : '비어 있음';
   $('#tabScores').classList.toggle('on', S.tab === 'scores');
   $('#tabSets').classList.toggle('on', S.tab === 'sets');
+  const manual = S.tab === 'scores' && S.sort === 'manual' && !S.q.trim() && !S.tag;
   $('#bFoot').textContent = S.tab === 'sets'
     ? '세트는 연주 순서대로 곡을 모아 둡니다'
-    : 'PDF는 이 기기에 저장됩니다';
+    : (manual ? '▲▼로 순서를 바꿔요 · 그 순서는 그대로 기억됩니다' : 'PDF는 이 기기에 저장됩니다');
 
   if (S.tab === 'scores'){ body.innerHTML = scoreListHTML(); }
   else { body.innerHTML = setListHTML(); }
+  renderSortBar();
   renderTagBar();
   attachListEvents();
 }
@@ -1397,21 +1533,60 @@ function renderTagBar(){
   });
 }
 
+function renderSortBar(){
+  const host = $('#sortBar');
+  if (!host) return;
+  const show = S.tab === 'scores' && S.scores.size > 0;
+  host.classList.toggle('on', show);
+  if (!show) return;
+  const strip = $('#sortStrip');
+  strip.innerHTML = SORT_MODES.map(m =>
+    `<button data-sort="${m.k}" class="${S.sort === m.k ? 'on' : ''}" aria-pressed="${S.sort === m.k}">${m.n}</button>`).join('');
+  const on = strip.querySelector('.on');
+  if (on){                                   /* 고른 칩이 가려져 있으면 보이는 자리로 */
+    const r = on.getBoundingClientRect(), sr = strip.getBoundingClientRect();
+    if (r.left < sr.left - 1) strip.scrollLeft -= (sr.left - r.left) + 6;
+    else if (r.right > sr.right + 1) strip.scrollLeft += (r.right - sr.right) + 6;
+  }
+  $$('#sortStrip [data-sort]').forEach(b => { b.onclick = () => setSort(b.dataset.sort); });
+  const star = $('#starTg');
+  if (star){
+    star.setAttribute('aria-pressed', S.starFirst ? 'true' : 'false');
+    star.onclick = () => setStarFirst(!S.starFirst);
+  }
+}
+
 function scoreListHTML(){
   const list = filteredScores();
   if (!list.length){
     return `<div class="empty-note">${S.q ? '검색 결과가 없어요.' : '아직 악보가 없어요.<br><b>PDF 악보 추가</b>를 눌러 시작해 보세요.'}</div>`;
   }
+  /* 직접 순서일 때만 ▲▼ — 검색·태그로 걸러 보는 중에는 자리를 옮기지 않는다 */
+  const manual = S.sort === 'manual' && !S.q.trim() && !S.tag;
   return list.map((sc, i) => {
     const on = S.cur && S.cur.id === sc.id;
+    const no = String(i+1).padStart(2,'0');
     const sub = [sc.composer || (sc.kind==='pdf' ? 'PDF' : ''), sc.capo ? '카포 '+sc.capo : '', `${sc.pages||1}p`]
       .filter(Boolean).join(' · ');
-    return `<button class="row ${on?'on':''}" data-score="${esc(sc.id)}">
-      <span class="row-no">${String(i+1).padStart(2,'0')}</span>
-      <span class="row-card">
-        <span class="row-title">${esc(sc.title||'제목 없음')}${sc.kind==='demo'?'<span class="row-badge">샘플</span>':''}</span>
+    const card = `<span class="row-title">${esc(sc.title||'제목 없음')}${sc.kind==='demo'?'<span class="row-badge">샘플</span>':''}</span>
         <span class="row-sub">${esc(sub)}</span>
-        ${sc.starred ? '<span class="row-star">★</span>' : ''}
+        ${sc.starred ? '<span class="row-star">★</span>' : ''}`;
+    if (manual){
+      return `<div class="row manual ${on?'on':''}">
+      <span class="row-no">${no}</span>
+      <span class="row-card" data-open-score="${esc(sc.id)}">
+        ${card}
+      </span>
+      <span class="reorder">
+        <button data-sup="${esc(sc.id)}" aria-label="위로 옮기기">▲</button>
+        <button data-sdown="${esc(sc.id)}" aria-label="아래로 옮기기">▼</button>
+      </span>
+    </div>`;
+    }
+    return `<button class="row ${on?'on':''}" data-score="${esc(sc.id)}">
+      <span class="row-no">${no}</span>
+      <span class="row-card">
+        ${card}
       </span>
     </button>`;
   }).join('');
@@ -1486,12 +1661,69 @@ function attachListEvents(){
   $$('#bBody [data-open]').forEach(el => {
     el.onclick = (e) => { e.stopPropagation(); openScore(el.dataset.open, {src: S.openSet}); };
   });
+  $$('#bBody [data-open-score]').forEach(el => {
+    el.onclick = (e) => { e.stopPropagation(); haptic(); openScore(el.dataset.openScore, {src:'all'}); };
+  });
+  $$('#bBody [data-sup]').forEach(el => {
+    el.onclick = (e) => { e.stopPropagation(); moveScore(el.dataset.sup, -1); };
+  });
+  $$('#bBody [data-sdown]').forEach(el => {
+    el.onclick = (e) => { e.stopPropagation(); moveScore(el.dataset.sdown, +1); };
+  });
   $$('#bBody [data-up]').forEach(el => {
     el.onclick = (e) => { e.stopPropagation(); moveInSet(el.dataset.up, -1); };
   });
   $$('#bBody [data-down]').forEach(el => {
     el.onclick = (e) => { e.stopPropagation(); moveInSet(el.dataset.down, +1); };
   });
+}
+
+/* 직접 순서를 처음 켤 때만 — 지금 보이는 순서를 그대로 순번으로 굳힌다(목록이 갑자기 뒤집히지 않게).
+   이미 정해 둔 순서가 있으면 그대로 두고, 번호가 없는 곡(새로 넣은 곡)만 맨 뒤에 붙인다. */
+function seedManualOrder(){
+  const list = sortedScores();
+  const has = sc => typeof sc.sortOrder === 'number' && isFinite(sc.sortOrder);
+  if (list.every(has)) return;
+  if (!list.some(has)){ list.forEach((sc, i) => { sc.sortOrder = i; saveScore(sc); }); return; }
+  let next = Math.max.apply(null, list.filter(has).map(sc => sc.sortOrder)) + 1;
+  list.filter(sc => !has(sc)).forEach(sc => { sc.sortOrder = next++; saveScore(sc); });
+}
+
+/* 기억해 둔 정렬·★ 를 다시 읽는다(앱을 열 때, 백업을 불러온 뒤) */
+function loadSortSettings(){
+  const v = LS.getItem(K.setting('sort'));
+  S.sort = SORT_MODES.some(m => m.k === v) ? v : 'added';
+  S.starFirst = LS.getItem(K.setting('starfirst')) === '1';
+}
+
+function setSort(k){
+  if (!SORT_MODES.some(m => m.k === k) || k === S.sort) return;
+  if (k === 'manual') seedManualOrder();
+  S.sort = k;
+  try{ LS.setItem(K.setting('sort'), k); }catch(e){}
+  haptic(); renderBinder();
+}
+
+function setStarFirst(on){
+  S.starFirst = !!on;
+  try{ LS.setItem(K.setting('starfirst'), S.starFirst ? '1' : '0'); }catch(e){}
+  haptic(); renderBinder();
+}
+
+/* 직접 순서 — 보이는 목록에서 바로 위/아래 곡과 자리를 맞바꾼다 */
+function moveScore(id, dir){
+  const list = sortedScores();
+  const i = list.findIndex(sc => sc.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  if (S.starFirst && !!list[i].starred !== !!list[j].starred){
+    toast('★ 즐겨찾기 안에서만 옮길 수 있어요', 1400); return;
+  }
+  list.forEach((sc, k) => { if (sc.sortOrder !== k){ sc.sortOrder = k; saveScore(sc); } });
+  const a = list[i], b = list[j];
+  a.sortOrder = j; b.sortOrder = i;
+  saveScore(a); saveScore(b);
+  haptic(); renderBinder();
 }
 
 function moveInSet(id, dir){
@@ -3642,6 +3874,44 @@ function svgCapo(){
   return pageShell(out, 1);
 }
 
+/* ══════════════ 확인창 (한 번 더 물어보기) ══════════════
+   window.confirm 은 iOS 홈 화면 웹앱·WebView 에서 막히므로 페이지 안에서 직접 띄운다.
+   [취소]·바깥 배경·ESC 로는 아무것도 지우지 않고, [삭제]를 눌러야 onConfirm 이 돈다. */
+const CF_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9.5 7V5.2h5V7M7.5 7l.9 11.4h7.2L16.5 7"/><path d="M10.4 10.4v5.2M13.6 10.4v5.2"/></svg>';
+const Confirm = (() => {
+  let ok = null;
+  function isOpen(){ const w = $('#confirmWrap'); return !!w && w.classList.contains('open'); }
+  function close(){
+    const w = $('#confirmWrap'); if (!w) return;
+    w.classList.remove('open');
+    const c = $('#confirmCard'); if (c) c.innerHTML = '';
+    ok = null;
+  }
+  function open(o){
+    const w = $('#confirmWrap'); if (!w) return;
+    ok = o.onConfirm || null;
+    w.innerHTML = `<div class="confirm-card" id="confirmCard">
+      <div class="cf-seal" aria-hidden="true">${CF_TRASH}</div>
+      <p class="cf-kicker">${esc(o.kicker || '한 번 더 확인')}</p>
+      <h3 class="cf-title" id="cfTitle">${esc(o.title || '')}</h3>
+      <p class="cf-body" id="cfBody">${o.body || ''}</p>
+      ${o.note ? `<p class="cf-note">${o.note}</p>` : ''}
+      <div class="sheet-actions cf-actions">
+        <button class="btn" id="cfCancel">취소</button>
+        <button class="btn danger-solid" id="cfOk">${esc(o.ok || '확인')}</button>
+      </div>
+    </div>`;
+    w.classList.add('open');
+    const c = $('#cfCancel');
+    if (c){ c.onclick = close; setTimeout(() => { try{ c.focus({preventScroll:true}); }catch(e){} }, 90); }
+    const y = $('#cfOk');
+    if (y) y.onclick = () => { const f = ok; close(); if (f) f(); };
+  }
+  const host = $('#confirmWrap');
+  if (host) host.addEventListener('click', e => { if (e.target === host) close(); });
+  return { open, close, isOpen };
+})();
+
 /* ══════════════ sheets (modals) ══════════════ */
 function openSheet(html, after){
   $('#sheetBody').innerHTML = html;
@@ -3792,10 +4062,21 @@ function scoreSheet(id){
       toast('저장했어요');
     };
     $('#fDelete').onclick = () => {
-      removeScore(id); closeSheet();
-      if (S.cur && S.cur.id === id) closeReader();
-      renderBinder();
-      toast('삭제했어요');
+      const pages = sc.pages || 1;
+      Confirm.open({
+        kicker: '악보 지우기',
+        title: sc.title || '제목 없음',
+        body: '정말 삭제할까요? 이 악보에 적은 <b>모든 필기(전체·1~4기타)</b>도 함께 지워집니다.',
+        note: isDemo ? '샘플 악보는 지우면 다시 생기지 않아요.'
+          : (sc.name ? '파일: ' + esc(sc.name) + (pages > 1 ? ' · ' + pages + '쪽' : '') : ''),
+        ok: '삭제',
+        onConfirm: () => {
+          removeScore(id); closeSheet();
+          if (S.cur && S.cur.id === id) closeReader();
+          renderBinder();
+          toast('삭제했어요');
+        }
+      });
     };
   });
 }
@@ -3847,6 +4128,8 @@ function helpSheet(){
       <li><b>이어 넘기기</b> — 마지막 쪽에서 한 번 더 넘기면 다음 곡 1쪽으로 이어지고, 첫 쪽에서 뒤로 넘기면 이전 곡 마지막 쪽으로 갑니다. ⚙ 설정에서 켜고 끕니다(기본 켬).</li>
       <li><b>기호 스탬프</b> — ✏️ 필기에서 <b>기호</b>를 고르면 위에 <b>손가락·줄 / 세하·주법 / 악상·빠르기 / 반복·합주</b> 네 분류 탭이 나옵니다. 칩을 골라 악보를 짚으면 그 자리에 지금 색·크기로 찍히고, 지우개·되돌리기도 그대로 됩니다.</li>
       <li><b>크레셴도 · 데크레셴도</b> — 악상·빠르기의 <b>＜</b>(점점 크게)·<b>＞</b>(점점 작게)를 고르면, 악보를 <b>짚었을 때</b>는 기본 폭(쪽 폭의 약 1/10)으로 찍히고 <b>좌우로 끌면</b> 끈 길이만큼 길쭉한 헤어핀으로 그려집니다. 실제 악보처럼 두 줄이 벌어지는 쐐기 모양이고, 쪽마다 저장·백업에도 함께 담깁니다.</li>
+      <li><b>악보 지우기</b> — 곡 정보의 <b>이 곡 삭제</b>를 누르면 곡 제목과 함께 한 번 더 물어봅니다. <b>취소</b>하면 곡도 필기(전체·1~4기타)도 그대로 남고, <b>삭제</b>를 눌러야 지워져요.</li>
+      <li><b>정렬 · 직접 순서</b> — 악보 탭 위 <b>등록순·최신순·가나다순·직접 순서</b> 가운데 하나를 고릅니다(처음엔 등록순). <b>★</b>을 켜면 즐겨찾기 곡이 위로 오고 그 안에서 고른 정렬을 따릅니다. <b>직접 순서</b>에서는 곡 오른쪽 <b>▲▼</b>로 위·아래를 옮기고, 고른 정렬과 그 순서는 다시 열어도 기억되며 백업에도 함께 담깁니다.</li>
       <li><b>백업</b> — 파일철 위 <b>⬇ 백업 내보내기</b>는 곡·PDF·필기·세트·설정을 JSON 파일 하나로 저장하고, <b>⬆ 백업 불러오기</b>는 그 파일을 지금 자료와 합쳐 복원합니다.</li>
       <li><b>메트로놈</b> — 위쪽 ♩ 표시를 눌러 템포를 정합니다. <b>−5·−1·+1·+5</b>로 BPM을 움직이면 그에 맞는 <b>빠르기말</b>(Largo·Adagio·Andante·Moderato·Allegretto·Allegro·Vivace·Presto)이 바로 바뀌고, 빠르기말을 누르면 그 표준 BPM으로 맞춰집니다. 박자는 <b>2/4·3/4·4/4·3/8·6/8·9/8</b>에서 고르고, <b>6/8</b>은 첫 박 강·넷째 박 중강으로 리듬이 살아납니다. 고른 BPM·박자는 <b>곡마다</b> 기억되어 그 곡을 다시 열면 그대로 돌아오고, 백업에도 함께 담깁니다. 소리는 앱을 켠 뒤 한 번 재생해야 들려요.</li>
       <li><b>화면이 꺼지지 않게</b> — 연주 모드에서는 화면 유지를 요청합니다. 그래도 꺼진다면 iPad 설정 › 디스플레이 및 밝기 › 자동 잠금 › ‘안 함’.</li>
@@ -3910,6 +4193,7 @@ async function addPdfs(files){
     if (!firstId) firstId = id;
   }
   FileStore.requestPersist();
+  if (S.sort === 'manual') seedManualOrder();     /* 새 곡은 직접 순서 맨 뒤에 */
   renderBinder();
   if (firstId){
     S.src = 'all';
@@ -3943,7 +4227,7 @@ $('#restoreInput').addEventListener('change', async (e) => {
 const Backup = (() => {
   const APP = 'guitar-sheet-binder-backup';
   const VER = 1;
-  const SET_KEYS = ['bpm','beats','sig','view','step','fit','clean','inkw','inktool','inkcolor','inksym','inkcat','inkpart','autosec','cont'];
+  const SET_KEYS = ['bpm','beats','sig','view','step','fit','clean','inkw','inktool','inkcolor','inksym','inkcat','inkpart','autosec','cont','sort','starfirst'];
 
   function settingsOf(){
     const out = {};
@@ -4092,7 +4376,7 @@ const Backup = (() => {
     let r;
     try{ r = await apply(data); }
     catch(e){ toast(e && e.message === 'not-a-backup' ? '이 앱의 백업 파일이 아니에요' : '백업을 불러오지 못했어요'); return null; }
-    loadAll(); renderBinder();
+    loadAll(); loadSortSettings(); renderBinder();
     try{ Ink.reload(); }catch(e){}     // 불러온 필기를 화면에도 다시 얹는다
     if (S.cur && getScore(S.cur.id)) await showPage(S.cur.page);
     toast('백업을 불러왔어요 · 곡 ' + r.scores + ' · PDF ' + r.pdfs + ' · 필기 ' + r.annots + '쪽 · 세트 ' + r.sets, 3000);
@@ -4232,6 +4516,10 @@ $('#metroBtn').onclick = () => {
 
 /* keyboard (desktop / iPad keyboard) */
 document.addEventListener('keydown', (e) => {
+  if (Confirm.isOpen()){                       /* 확인창이 떠 있으면 ESC 는 확인창만 닫는다 */
+    if (e.key === 'Escape' || e.key === 'Esc'){ e.preventDefault(); Confirm.close(); }
+    return;
+  }
   if (document.activeElement && /input|textarea/i.test(document.activeElement.tagName)) return;
   if (!S.cur) return;
   /* 블루투스 발 페달 · 키보드 — →/PageDown/Space 다음, ←/PageUp 이전 */
@@ -4247,6 +4535,7 @@ S.view = (parseInt(LS.getItem(K.setting('view')) || '1', 10) === 2) ? 2 : 1;
 S.step = (parseInt(LS.getItem(K.setting('step')) || '1', 10) === 2) ? 2 : 1;
 S.clean = LS.getItem(K.setting('clean')) === '1';
 S.cont = LS.getItem(K.setting('cont')) !== '0';     // 이어 넘기기 기본 켬
+loadSortSettings();                                  // 고른 정렬·★ 는 다음에 열어도 그대로
 S.autoSec = Auto.secs();
 Auto.paint();
 syncCleanBtn();
