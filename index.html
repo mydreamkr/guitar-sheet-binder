@@ -159,8 +159,8 @@ input,textarea,select{font:inherit; color:inherit;}
 .sortbar.on{display:flex;}
 .sortbar .sort-lbl{flex:none; display:flex; align-items:center; color:rgba(244,231,205,.45);}
 .sort-strip{display:flex; gap:5px; flex:1; min-width:0; overflow-x:auto; -webkit-overflow-scrolling:touch;}
-@media (max-width:340px){                 /* 아주 좁은 화면에서는 칩을 두 줄로 접어 모두 보이게 */
-  .sort-strip{flex-wrap:wrap; overflow:visible; row-gap:5px;}
+@media (max-width:340px){                 /* 아주 좁은 화면: 칩을 2×2 로 접어 모두 보이게 */
+  .sort-strip{display:grid; grid-template-columns:1fr 1fr; gap:4px; overflow:visible;}
 }
 .sortbar button{
   flex:0 0 auto; padding:4px 9px; border-radius:99px; font-size:11px; letter-spacing:.01em;
@@ -176,6 +176,14 @@ input,textarea,select{font:inherit; color:inherit;}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 2px 6px rgba(0,0,0,.25);
 }
 .sortbar .star-tg[aria-pressed="true"]{color:#4a3315; font-weight:700;}
+
+@media (max-width:420px){                 /* 안드로이드 폰 폭: 등록순·최신순·가나다순·직접 순서·★ 가 잘리지 않게 */
+  .sortbar{gap:5px;}
+  .sort-strip{gap:4px;}
+  .sortbar button{padding:4px 6px; font-size:10.5px; letter-spacing:0;}
+  .sortbar .star-tg{padding:5px 6px; font-size:12px;}
+  .sortbar .sort-lbl svg{width:12px; height:12px;}
+}
 
 /* 직접 순서 — 카드 오른쪽에 세트 탭과 같은 ▲▼ */
 .row.manual{grid-template-columns:30px 1fr 34px; gap:4px;}
@@ -4272,6 +4280,24 @@ const Backup = (() => {
              scores, sets, annots, pdfs, settings:settingsOf(), metro:metroOf() };
   }
 
+  /* ── 내보내기 경로 ──────────────────────────────────────────────
+     카카오톡·네이버·인스타그램·페이스북·라인 같은 인앱 브라우저는 blob: 내려받기를
+     "지원하지 않는 파일 형식입니다"로 막는다. 그런 곳에서는 공유 시트로 파일을 넘기고,
+     그것도 막히면 브라우저를 바꾸도록 안내한다. 일반 브라우저는 지금처럼 <a download>. */
+  const UA = (navigator.userAgent || '');
+  const INAPP = /KAKAOTALK|NAVER\s*\(inapp|Instagram|FBAN|FBAV|Line\/|KAKAOSTORY|DaumApps|everytime/i.test(UA);
+
+  let pending = null;            /* 안내 시트에서 다시 쓰려고 들고 있는 백업 데이터 */
+
+  function summary(data){
+    /* 쪽 수는 파트와 상관없이 세고, 파트별로 따로 담긴 필기는 따로 알려 준다 */
+    const akeys = Object.keys(data.annots);
+    const apages = new Set(akeys.map(k => k.split('@')[0])).size;
+    const aparts = akeys.filter(k => k.indexOf('@') > 0).length;
+    return '백업 파일 · 곡 ' + data.scores.length + ' · PDF ' + Object.keys(data.pdfs).length +
+           ' · 필기 ' + apages + '쪽' + (aparts ? ' (파트 ' + aparts + ')' : '');
+  }
+
   function saveFile(data){
     try{
       const blob = new Blob([JSON.stringify(data)], { type:'application/json' });
@@ -4285,18 +4311,105 @@ const Backup = (() => {
     }catch(e){ return false; }
   }
 
+  /* 공유 시트 — navigator.share 는 사용자 탭(활성화) 안에서 불러야 한다.
+     백업을 모으는 await 뒤에는 활성화가 만료돼 NotAllowedError 가 날 수 있으므로
+     결과를 try/catch 로 받고, 실패하면 안내 시트의 버튼(새 탭)으로 한 번 더 부른다. */
+  function canShareFile(file){
+    try{
+      if (!navigator.share || !navigator.canShare) return false;
+      return !file || !!navigator.canShare({ files:[file] });
+    }catch(e){ return false; }
+  }
+  function makeFile(data){
+    try{
+      if (typeof File !== 'function') return null;
+      return new File([JSON.stringify(data)], name(), { type:'application/json' });
+    }catch(e){ return null; }
+  }
+  async function shareFile(data){
+    const file = makeFile(data || {});
+    if (!file || !canShareFile(file)) return false;
+    try{
+      await navigator.share({ files:[file], title:'악보 파일철 백업', text:name() });
+      return true;
+    }catch(e){
+      return (e && e.name === 'AbortError') ? 'cancel' : false;   /* 사용자가 닫음 · 막힘 */
+    }
+  }
+
+  /* 브라우저 클립보드 API 는 피클 앱·일부 웹뷰 화면에서 막혀 있어 쓰지 않는다.
+     고를 수 있는 글(textarea)을 내놓고, 그 선택을 예전 방식으로 복사해 본다. */
+  function copySelected(){
+    try{ return !!(document.execCommand && document.execCommand('copy')); }catch(e){ return false; }
+  }
+
+  /* 인앱 브라우저에서 저장이 막혔을 때 — 당황하지 않게 갈 길을 세 가지로 보여 준다 */
+  function saveHelp(data){
+    if (data) pending = data;
+    const probe = makeFile(pending || {});
+    const canShare = !!probe && canShareFile(probe);
+    openSheet(`<div class="grip"></div>
+      <h3>이 브라우저에서는 저장이 막혀요</h3>
+      <p class="hint">백업은 만들어 두었어요. 카카오톡 같은 앱 안의 브라우저가 <b>파일 내려받기</b>를 막아 둡니다.
+        오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b>(크롬)로 이 화면을 연 뒤
+        다시 <b>⬇ 백업 내보내기</b>를 누르면 파일로 저장돼요.</p>
+      <div class="sheet-actions">
+        ${canShare ? '<button class="btn primary" id="bakShare">공유해서 저장</button>' : ''}
+        <button class="btn${canShare ? '' : ' primary'}" id="bakCopy">백업 내용 복사</button>
+      </div>
+      <div class="sheet-actions"><button class="btn" id="sheetCancel">닫기</button></div>
+      <div class="field" id="bakRawWrap" hidden>
+        <label>백업 JSON — 길게 눌러 전체 선택</label>
+        <textarea id="bakRaw" readonly spellcheck="false"
+          style="min-height:104px; font-size:11px; line-height:1.45; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;"></textarea>
+      </div>
+      <p class="hint">${canShare
+        ? '‘공유해서 저장’은 카카오톡·드라이브·파일 앱으로 바로 보낼 수 있어요. 복사한 내용은 메모·메일에 붙여 두면 되고, 백업이 아주 크면 복사가 되지 않을 수 있습니다.'
+        : '복사한 내용은 메모·메일에 붙여 두세요. 백업이 아주 크면 복사가 되지 않을 수 있습니다.'}</p>`);
+    const sb = $('#bakShare');
+    if (sb) sb.onclick = async () => {
+      haptic();
+      const r = await shareFile(pending);           /* 탭 안에서 곧바로 → 활성화 살아 있음 */
+      if (r === true){ closeSheet(); toast(summary(pending), 2600); }
+      else if (r !== 'cancel') toast('공유도 막혀 있어요 · 다른 브라우저로 열어 주세요', 2600);
+    };
+    const cb = $('#bakCopy');
+    if (cb) cb.onclick = () => {
+      haptic();
+      const json = JSON.stringify(pending);
+      const box = $('#bakRaw');
+      if (!box) return;
+      if (json.length > 3000000){
+        toast('백업이 커서 글로는 보여 줄 수 없어요 · 다른 브라우저로 열어 주세요', 3000);
+        return;
+      }
+      $('#bakRawWrap').hidden = false;      /* 복사가 안 돼도 글로 남아 길게 눌러 고를 수 있다 */
+      box.value = json;
+      try{ box.focus(); box.setSelectionRange(0, json.length); }catch(e){}
+      const ok = copySelected();
+      toast(ok ? '백업 내용을 복사했어요' : '글을 길게 눌러 전체 선택한 뒤 복사해 주세요', 3000);
+    };
+    const cl = $('#sheetCancel');
+    if (cl) cl.onclick = closeSheet;
+  }
+
   async function download(){
     toast('백업을 만드는 중…', 1400);
     let data;
     try{ data = await collect(); }
     catch(e){ toast('백업을 만들지 못했어요'); return null; }
+    pending = data;
+    /* 1) 인앱 브라우저: blob: 내려받기가 막히므로 공유 시트로 파일을 넘긴다 */
+    if (INAPP){
+      const r = await shareFile(data);
+      if (r === true){ toast(summary(data), 2600); return data; }
+      if (r === 'cancel') return data;
+      saveHelp(data);                               /* 막혔을 때만 안내 */
+      return data;
+    }
+    /* 2) 일반 브라우저(크롬·삼성 인터넷·사파리): 지금처럼 <a download>(blob:) */
     if (!saveFile(data)){ toast('이 기기에서는 파일로 저장할 수 없어요'); return data; }
-    /* 쪽 수는 파트와 상관없이 세고, 파트별로 따로 담긴 필기는 따로 알려 준다 */
-    const akeys = Object.keys(data.annots);
-    const apages = new Set(akeys.map(k => k.split('@')[0])).size;
-    const aparts = akeys.filter(k => k.indexOf('@') > 0).length;
-    toast('백업 파일 · 곡 ' + data.scores.length + ' · PDF ' + Object.keys(data.pdfs).length +
-          ' · 필기 ' + apages + '쪽' + (aparts ? ' (파트 ' + aparts + ')' : ''), 2600);
+    toast(summary(data), 2600);
     return data;
   }
 
@@ -4383,7 +4496,8 @@ const Backup = (() => {
     return r;
   }
 
-  return { collect, apply, download, fromFile, saveFile, mergeAnnots, name, settingsOf };
+  return { collect, apply, download, fromFile, saveFile, shareFile, saveHelp, copySelected,
+           summary, inapp:INAPP, mergeAnnots, name, settingsOf };
 })();
 
 /* ══════════════ wiring ══════════════ */
