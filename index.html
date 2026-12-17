@@ -1044,7 +1044,7 @@ body.perf:not(.hud-open) .xml-bar{display:none;}
             <div class="xml-bar-group">
               <span class="xml-tempo" id="xmlTempo">♩=90</span>
               <button class="tbtn" id="xmlZoomOut" type="button" aria-label="악보 축소">−</button>
-              <span class="xml-zoom" id="xmlZoomLbl">50%</span>
+              <span class="xml-zoom" id="xmlZoomLbl">100%</span>
               <button class="tbtn" id="xmlZoomIn" type="button" aria-label="악보 확대">+</button>
             </div>
           </div>
@@ -7552,11 +7552,21 @@ const AssetCache = (() => {
 
 const XmlScore = (() => {
   const P = { ctx:null, insts:{}, playing:false, paused:false, timer:null, nodes:[], bpm:90, seq:0 };
-  let osmd = null, curId = null, text = '', zoom = 0.5;
+  let osmd = null, curId = null, text = '', zoom = 1;
 
   const host = () => $('#osmdHost');
   const note = () => $('#xmlNote');
   const scroller = () => $('#xmlScroll');
+
+  /* 기기 가로 폭에 따라 음표가 안 겹치는 기본 배율 (PC=1.0, 아이패드=0.5, 아이폰=0.35) */
+  function baseZoomForWidth(){
+    const box = host();
+    const w = (box && box.clientWidth) || window.innerWidth || 1000;
+    if (w >= 960) return 1.0;
+    if (w >= 620) return 0.5;
+    return 0.35;
+  }
+  const actualZoom = () => Math.max(0.25, baseZoomForWidth() * zoom);
 
   function showNote(html){ const n = note(); if (!n) return; n.hidden = false; n.innerHTML = html; }
   function hideNote(){ const n = note(); if (!n) return; n.hidden = true; n.innerHTML = ''; }
@@ -7578,11 +7588,11 @@ const XmlScore = (() => {
     if (!h) return;
     if (!force && curId === sc.id && osmd){
       /* 이미 그려 둔 악보 — 화면 폭이 바뀌었을 수 있으니 현재 폭으로 다시 그린다 */
-      try{ osmd.Zoom = zoom; osmd.render(); }catch(e){}
+      try{ osmd.Zoom = actualZoom(); osmd.render(); }catch(e){}
       return;
     }
     stop(true);
-    curId = sc.id; zoom = 0.5; zoomLabel();
+    curId = sc.id; zoom = 1; zoomLabel();
     h.innerHTML = '';
     hideNote();
     osmd = null;
@@ -7620,7 +7630,7 @@ const XmlScore = (() => {
         followCursor: true
       });
       await osmd.load(text);
-      osmd.Zoom = zoom;
+      osmd.Zoom = actualZoom();
       osmd.render();
       if (osmd.cursor) osmd.cursor.hide();
     }catch(err){
@@ -7808,9 +7818,9 @@ const XmlScore = (() => {
   }
 
   function setZoom(z){
-    zoom = clamp(Math.round(z * 100) / 100, 0.35, 2.2);
+    zoom = clamp(Math.round(z * 100) / 100, 0.5, 2.2);
     zoomLabel();
-    if (osmd){ try{ osmd.Zoom = zoom; osmd.render(); keepCursorVisible(); }catch(e){} }
+    if (osmd){ try{ osmd.Zoom = actualZoom(); osmd.render(); keepCursorVisible(); }catch(e){} }
   }
 
   function leave(){ stop(true); }
@@ -7851,7 +7861,7 @@ const XmlScore = (() => {
       if (!osmd || w < 80) return;
       if (Math.abs(w - last) < 24) return;
       last = w;
-      try{ osmd.Zoom = zoom; osmd.render(); }catch(e){}
+      try{ osmd.Zoom = actualZoom(); osmd.render(); }catch(e){}
     });
     try{ ro.observe(box); }catch(e){}
   })();
