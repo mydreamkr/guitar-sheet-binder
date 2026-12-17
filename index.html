@@ -1044,7 +1044,7 @@ body.perf:not(.hud-open) .xml-bar{display:none;}
             <div class="xml-bar-group">
               <span class="xml-tempo" id="xmlTempo">♩=90</span>
               <button class="tbtn" id="xmlZoomOut" type="button" aria-label="악보 축소">−</button>
-              <span class="xml-zoom" id="xmlZoomLbl">100%</span>
+              <span class="xml-zoom" id="xmlZoomLbl">50%</span>
               <button class="tbtn" id="xmlZoomIn" type="button" aria-label="악보 확대">+</button>
             </div>
           </div>
@@ -7552,7 +7552,7 @@ const AssetCache = (() => {
 
 const XmlScore = (() => {
   const P = { ctx:null, insts:{}, playing:false, paused:false, timer:null, nodes:[], bpm:90, seq:0 };
-  let osmd = null, curId = null, text = '', zoom = 1;
+  let osmd = null, curId = null, text = '', zoom = 0.5;
 
   const host = () => $('#osmdHost');
   const note = () => $('#xmlNote');
@@ -7582,7 +7582,7 @@ const XmlScore = (() => {
       return;
     }
     stop(true);
-    curId = sc.id; zoom = 1; zoomLabel();
+    curId = sc.id; zoom = 0.5; zoomLabel();
     h.innerHTML = '';
     hideNote();
     osmd = null;
@@ -7808,7 +7808,7 @@ const XmlScore = (() => {
   }
 
   function setZoom(z){
-    zoom = clamp(Math.round(z * 100) / 100, 0.5, 2.2);
+    zoom = clamp(Math.round(z * 100) / 100, 0.35, 2.2);
     zoomLabel();
     if (osmd){ try{ osmd.Zoom = zoom; osmd.render(); keepCursorVisible(); }catch(e){} }
   }
