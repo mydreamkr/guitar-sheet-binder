@@ -7561,7 +7561,11 @@ const XmlScore = (() => {
   /* 기기 가로 폭에 따라 음표가 안 겹치는 기본 배율 (PC=1.0, 아이패드=0.5, 아이폰=0.35) */
   function baseZoomForWidth(){
     const box = host();
-    const w = (box && box.clientWidth) || window.innerWidth || 1000;
+    const cw = (box && box.clientWidth > 50) ? box.clientWidth : 0;
+    const vw = document.documentElement.clientWidth || window.innerWidth || 390;
+    const w = cw || vw;
+    const minSide = Math.min(window.innerWidth || w, window.innerHeight || w);
+    if (minSide < 520 && w < 900) return 0.35;
     if (w >= 960) return 1.0;
     if (w >= 620) return 0.5;
     return 0.35;
