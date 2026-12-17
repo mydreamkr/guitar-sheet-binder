@@ -7432,19 +7432,29 @@ const SoundBank = (() => {
         src.playbackRate.value = Math.pow(2, (note - near) / 12);
         const t0 = Math.max(ctx.currentTime + 0.005, when || 0);
         const dur = clamp(opts.duration || 1.2, 0.08, 8);
-        const peak = Math.max(0.0006, (opts.gain == null ? 1 : opts.gain) * 0.4);
-        const atk = Math.min(0.02, dur * 0.3);
-        const rel = Math.min(0.12, dur * 0.4);
-        const end = t0 + dur;
+        const isGuitar = name === 'acoustic_guitar_nylon';
+        const isPiano = name === 'acoustic_grand_piano';
+        /* 기타·피아노는 짧은 음표여도 현이 자연스럽게 울려야 전자음처럼 끊기지 않는다 */
+        const ring = isGuitar ? Math.max(dur + 0.9, 1.6)
+                   : isPiano  ? Math.max(dur + 0.5, 0.9)
+                   : dur + 0.18;
+        const peak = Math.max(0.0006, (opts.gain == null ? 1 : opts.gain) * 0.45);
+        const atk = isGuitar ? 0.008 : Math.min(0.02, dur * 0.3);
+        const end = t0 + ring;
         try{
           gain.gain.setValueAtTime(0.0001, t0);
           gain.gain.exponentialRampToValueAtTime(peak, t0 + atk);
-          gain.gain.setValueAtTime(peak, Math.max(t0 + atk, end - rel));
-          gain.gain.exponentialRampToValueAtTime(0.0001, end);
+          if (isGuitar || isPiano){
+            gain.gain.setValueAtTime(peak * 0.85, Math.min(t0 + dur, end - 0.15));
+            gain.gain.exponentialRampToValueAtTime(0.0001, end);
+          } else {
+            gain.gain.setValueAtTime(peak, Math.max(t0 + atk, t0 + dur - 0.06));
+            gain.gain.exponentialRampToValueAtTime(0.0001, end);
+          }
           src.connect(gain);
           gain.connect(ctx.destination);
           src.start(t0);
-          src.stop(end + 0.03);
+          src.stop(end + 0.05);
         }catch(e){ return null; }
         return {
           source: src, gain: gain,
