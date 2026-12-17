@@ -7294,7 +7294,7 @@ const MediaDB = (() => {
    그 묶음을 처음 쓸 때 한 번만 받아 음별 mp3(ArrayBuffer)로 갈라 기기에 저장하고, 다음부터는
    인터넷 없이 그 저장본을 꺼내 재생한다. 쓰는 악기만 받으므로 용량은 악기당 1~3MB. */
 const SoundBank = (() => {
-  const SF = 'MusyngKite';
+  const SF = 'FluidR3_GM';
   const SOURCES = [
     'https://gleitz.github.io/midi-js-soundfonts/' + SF + '/',
     'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/' + SF + '/'
@@ -7400,6 +7400,38 @@ const SoundBank = (() => {
     return out;
   }
 
+  /* 따뜻한 나무 통울림 EQ + 작은 연주홀 잔향(리버브) 마스터 버스 */
+  const buses = new WeakMap();
+  function getOutBus(ctx){
+    if (buses.has(ctx)) return buses.get(ctx);
+    try{
+      const input = ctx.createGain();
+      const low = ctx.createBiquadFilter();
+      low.type = 'lowshelf'; low.frequency.value = 220; low.gain.value = 3.5;
+      const high = ctx.createBiquadFilter();
+      high.type = 'highshelf'; high.frequency.value = 4200; high.gain.value = -2.5;
+      const dry = ctx.createGain(); dry.gain.value = 0.78;
+      const wet = ctx.createGain(); wet.gain.value = 0.22;
+      const conv = ctx.createConvolver();
+      const len = Math.floor(ctx.sampleRate * 1.35);
+      const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++){
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < len; i++){
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
+        }
+      }
+      conv.buffer = ir;
+      input.connect(low); low.connect(high);
+      high.connect(dry); dry.connect(ctx.destination);
+      high.connect(conv); conv.connect(wet); wet.connect(ctx.destination);
+      buses.set(ctx, input);
+      return input;
+    }catch(e){
+      return ctx.destination;
+    }
+  }
+
   /* 한 악기의 소리 — step() 이 쓰는 { play(midi, when, {duration, gain}) } 모양 */
   function makePlayer(ctx, buffers, name){
     const keys = Object.keys(buffers).map(Number).sort((a, b) => a - b);
@@ -7452,7 +7484,7 @@ const SoundBank = (() => {
             gain.gain.exponentialRampToValueAtTime(0.0001, end);
           }
           src.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(getOutBus(ctx));
           src.start(t0);
           src.stop(end + 0.05);
         }catch(e){ return null; }
